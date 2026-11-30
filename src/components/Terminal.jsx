@@ -5,6 +5,74 @@ import { useTheme } from '../ThemeContext.jsx'
 import { projects } from '../data/projects.js'
 import Game from './Game.jsx'
 
+function EditorBarIcons() {
+  return (
+    <div className="editor-bar-icons" aria-hidden="true">
+      <span className="editor-icon-btn">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+          <circle cx="8" cy="8" r="2" />
+          <path d="M8 1.6v1.5M8 12.9v1.5M14.4 8h-1.5M3.1 8H1.6M12.4 3.6l-1.05 1.05M4.65 11.35l-1.05 1.05M12.4 12.4l-1.05-1.05M4.65 4.65 3.6 3.6" />
+        </svg>
+      </span>
+      <span className="editor-icon-btn">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+          <circle cx="8" cy="8" r="6" />
+          <path d="M8 7.2v3.6" />
+          <circle cx="8" cy="5.1" r="0.15" fill="currentColor" stroke="none" />
+        </svg>
+      </span>
+      <span className="editor-icon-btn">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2.3" y="4.6" width="7.3" height="7.3" rx="1" />
+          <path d="M6 4.6V2.9a1 1 0 0 1 1-1h5.1a1 1 0 0 1 1 1V8a1 1 0 0 1-1 1h-1.5" />
+        </svg>
+      </span>
+    </div>
+  )
+}
+
+function formatClock(date) {
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+}
+
+function EditorStatusBar() {
+  const [clock, setClock] = useState(() => formatClock(new Date()))
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setClock(formatClock(new Date()))
+    }, 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <div className="editor-status">
+      <span className="editor-status-group">
+        <svg className="editor-status-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
+          <path d="M1.8 4.3c0-.66.54-1.2 1.2-1.2h2.9l1.15 1.4h5.95c.66 0 1.2.54 1.2 1.2v6c0 .66-.54 1.2-1.2 1.2H3c-.66 0-1.2-.54-1.2-1.2V4.3Z" />
+        </svg>
+        <span className="editor-status-path">~/portfolio</span>
+      </span>
+      <span className="editor-status-group">
+        <svg className="editor-status-icon git" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
+          <circle cx="4.2" cy="3.4" r="1.5" />
+          <circle cx="4.2" cy="12.6" r="1.5" />
+          <circle cx="11.6" cy="7.6" r="1.5" />
+          <path d="M4.2 4.9v6.2M4.2 7.6c0-1.5 1.25-2.7 2.75-2.7h3.05" />
+        </svg>
+        <span className="editor-status-branch">main</span>
+      </span>
+      <span className="editor-status-group editor-status-right">
+        <svg className="editor-status-check" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2.8 8.4 5.6 11.2 13.2 3.6" />
+        </svg>
+        <span className="editor-status-clock">{clock}</span>
+      </span>
+    </div>
+  )
+}
+
 function CodeSnippet({ code }) {
   return (
     <div className="terminal-code">
@@ -205,6 +273,7 @@ export default function Terminal() {
       <div className="editor-bar">
         <span className="dot r"></span><span className="dot y"></span><span className="dot g"></span>
         <span className="editor-tab">{term.tabName}</span>
+        <EditorBarIcons />
       </div>
       {mode === 'game' ? (
         <Game onExit={exitGame} t={term.game} />
@@ -230,6 +299,7 @@ export default function Terminal() {
           </div>
         </div>
       )}
+      <EditorStatusBar />
     </div>
   )
 }
