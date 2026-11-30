@@ -189,7 +189,7 @@ section:last-of-type { border-bottom: none; }
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   gap: 68px;
-  align-items: center;
+  align-items: start;
 }
 @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
 
