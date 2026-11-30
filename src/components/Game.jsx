@@ -3,11 +3,19 @@ import { useEffect, useRef } from 'react'
 const WIDTH = 440
 const HEIGHT = 220
 const GROUND_Y = HEIGHT - 36
-const GRAVITY = 0.6
-const JUMP_VELOCITY = -10.2
+const GRAVITY = 0.78
+const JUMP_VELOCITY = -11.6
 const PLAYER_SIZE = 22
 const PLAYER_X = 40
 const BEST_KEY = 'portfolio-game-best'
+const BASE_SPEED = 5
+const SPEED_GROWTH = 0.0055
+const BASE_SPAWN = 46
+const MIN_SPAWN = 27
+const SPAWN_START = 62
+const SPAWN_DECAY = 0.045
+const DOUBLE_CHANCE = 0.3
+const DOUBLE_GAP = 20
 
 export default function Game({ onExit, t }) {
   const canvasRef = useRef(null)
@@ -31,8 +39,9 @@ export default function Game({ onExit, t }) {
       velocity: 0,
       jumping: false,
       obstacles: [],
-      spawnTimer: 60,
-      speed: 4.2,
+      spawnTimer: BASE_SPAWN,
+      pendingDouble: 0,
+      speed: BASE_SPEED,
       score: 0,
       best,
       over: false,
@@ -45,8 +54,9 @@ export default function Game({ onExit, t }) {
       state.velocity = 0
       state.jumping = false
       state.obstacles = []
-      state.spawnTimer = 60
-      state.speed = 4.2
+      state.spawnTimer = BASE_SPAWN
+      state.pendingDouble = 0
+      state.speed = BASE_SPEED
       state.score = 0
       state.over = false
       state.frame = 0
@@ -93,19 +103,30 @@ export default function Game({ onExit, t }) {
         state.jumping = false
       }
 
+      if (state.pendingDouble > 0) {
+        state.pendingDouble -= 1
+        if (state.pendingDouble === 0) {
+          const h = 18 + Math.random() * 20
+          state.obstacles.push({ x: WIDTH, w: 14 + Math.random() * 12, h })
+        }
+      }
+
       state.spawnTimer -= 1
       if (state.spawnTimer <= 0) {
-        const h = 18 + Math.random() * 22
-        state.obstacles.push({ x: WIDTH, w: 14 + Math.random() * 12, h })
-        state.spawnTimer = Math.max(42, 72 - state.frame * 0.03)
+        const h = 20 + Math.random() * 36
+        state.obstacles.push({ x: WIDTH, w: 14 + Math.random() * 14, h })
+        state.spawnTimer = Math.max(MIN_SPAWN, SPAWN_START - state.frame * SPAWN_DECAY)
+        if (state.frame > 220 && state.pendingDouble === 0 && Math.random() < DOUBLE_CHANCE) {
+          state.pendingDouble = DOUBLE_GAP
+        }
       }
 
       state.obstacles.forEach((o) => {
         o.x -= state.speed
       })
       state.obstacles = state.obstacles.filter((o) => o.x + o.w > 0)
-      state.speed += 0.0025
-      state.score += 0.12
+      state.speed += SPEED_GROWTH
+      state.score += 0.14
 
       const playerBox = { x: PLAYER_X, y: state.playerY, w: PLAYER_SIZE, h: PLAYER_SIZE }
       for (const o of state.obstacles) {
