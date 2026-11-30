@@ -3,6 +3,7 @@ import { useLanguage } from '../i18n/LanguageContext.jsx'
 import { translations } from '../i18n/translations.js'
 import { useTheme } from '../ThemeContext.jsx'
 import { projects } from '../data/projects.js'
+import Game from './Game.jsx'
 
 function CodeSnippet({ code }) {
   return (
@@ -54,12 +55,27 @@ export default function Terminal() {
   const [value, setValue] = useState('')
   const [cmdHistory, setCmdHistory] = useState([])
   const [historyPos, setHistoryPos] = useState(null)
+  const [mode, setMode] = useState('terminal')
   const bodyRef = useRef(null)
   const inputRef = useRef(null)
+  const didMountRef = useRef(false)
 
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight
   }, [lines])
+
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true
+      return
+    }
+    if (mode === 'terminal') inputRef.current?.focus()
+  }, [mode])
+
+  function exitGame(score) {
+    setMode('terminal')
+    print(term.game.exitMessage(Math.max(0, Math.floor(score))))
+  }
 
   function print(text, href) {
     setLines((prev) => [...prev, { type: 'output', text, href }])
@@ -128,6 +144,11 @@ export default function Terminal() {
       case 'sudo':
         print(term.sudo)
         break
+      case 'play':
+      case 'jouer':
+        term.game.intro.forEach((l) => print(l))
+        setMode('game')
+        break
       case 'code':
       case 'old':
         printNode(<CodeSnippet code={term.code} />)
@@ -180,31 +201,35 @@ export default function Terminal() {
   }
 
   return (
-    <div className="editor" onClick={() => inputRef.current?.focus()}>
+    <div className="editor" onClick={() => { if (mode === 'terminal') inputRef.current?.focus() }}>
       <div className="editor-bar">
         <span className="dot r"></span><span className="dot y"></span><span className="dot g"></span>
         <span className="editor-tab">{term.tabName}</span>
       </div>
-      <div className="editor-body terminal-body" ref={bodyRef}>
-        {lines.map((line, i) => (
-          <Line line={line} key={i} />
-        ))}
-        <div className="terminal-input-row">
-          <span className="prompt">{term.prompt}</span>
-          <input
-            ref={inputRef}
-            className="terminal-input"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onKeyDown={handleKeyDown}
-            autoComplete="off"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            aria-label="Terminal interactif"
-          />
+      {mode === 'game' ? (
+        <Game onExit={exitGame} t={term.game} />
+      ) : (
+        <div className="editor-body terminal-body" ref={bodyRef}>
+          {lines.map((line, i) => (
+            <Line line={line} key={i} />
+          ))}
+          <div className="terminal-input-row">
+            <span className="prompt">{term.prompt}</span>
+            <input
+              ref={inputRef}
+              className="terminal-input"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={handleKeyDown}
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-label="Terminal interactif"
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

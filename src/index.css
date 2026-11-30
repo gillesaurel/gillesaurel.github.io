@@ -299,6 +299,31 @@ section:last-of-type { border-bottom: none; }
 }
 .terminal-body::-webkit-scrollbar { width: 8px; }
 .terminal-body::-webkit-scrollbar-thumb { background: var(--code-chrome); border-radius: 0; }
+.terminal-game { display: flex; flex-direction: column; gap: 10px; }
+.terminal-game-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 440 / 220;
+  display: block;
+  outline: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  border: 1px solid var(--code-chrome);
+}
+.terminal-game-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.terminal-game-hint { font-family: "JetBrains Mono", monospace; font-size: 0.74rem; color: var(--code-comment); }
+.terminal-game-quit {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border: 2px solid var(--code-chrome);
+  border-radius: 0;
+  background: transparent;
+  color: var(--code-ink);
+  cursor: pointer;
+}
+.terminal-game-quit:hover { border-color: var(--code-ink); }
 .terminal-code {
   margin: 4px 0 2px;
   border: 1px solid var(--code-chrome);
